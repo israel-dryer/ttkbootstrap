@@ -134,6 +134,10 @@ def build_table_treeview_style(builder: StyleBuilderTTK, colorname=DEFAULT):
             ("selected", builder.colors.selectfg),
         ],
     )
+    # Column separators (Tk 9, `separator=True`) are drawn with the
+    # -background of the Separator sublayout, else the body's: give them the
+    # border color, as Tk's own themes do.
+    builder.configure(f"{tb_ttk_style}.Separator", background=body_border)
     layout(builder.style, tb_ttk_style,
            El("Button.border", sticky=tk.NSEW, border=builder.scale_size(1), children=[
                El("Treeview.padding", sticky=tk.NSEW, children=[
@@ -214,6 +218,8 @@ def build_treeview_style(builder: StyleBuilderTTK, colorname=DEFAULT):
             ("selected", builder.colors.selectfg),
         ],
     )
+    # Column separators: see build_table_treeview_style.
+    builder.configure(f"{tb_ttk_style}.Separator", background=border)
     layout(builder.style, tb_ttk_style,
            El("Button.border", sticky=tk.NSEW, border=builder.scale_size(1), children=[
                El("Treeview.padding", sticky=tk.NSEW, children=[
