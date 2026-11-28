@@ -122,7 +122,9 @@ def build_table_treeview_style(builder: StyleBuilderTTK, colorname=DEFAULT):
         lightcolor=builder.colors.inputbg,
         darkcolor=builder.colors.inputbg,
         borderwidth=builder.scale_size(1),
-        padding=0,
+        # No `padding` here: on Tk 9 the Treeview style's -padding also
+        # becomes every cell's padding, dropping Tk's default and
+        # Treeview.Cell -padding.
         rowheight=row_height,
         relief=tk.RAISED,
     )
@@ -202,7 +204,7 @@ def build_treeview_style(builder: StyleBuilderTTK, colorname=DEFAULT):
         lightcolor=builder.colors.inputbg,
         darkcolor=builder.colors.inputbg,
         borderwidth=builder.scale_size(2),
-        padding=0,
+        # No `padding` here: see build_table_treeview_style.
         rowheight=row_height,
         relief=tk.RAISED,
     )
