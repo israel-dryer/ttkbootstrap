@@ -1,6 +1,6 @@
 # ttkbootstrap 2.2.8 — notable changes
 
-Changes since **2.2.7**. Unreleased.
+Changes since **2.2.7**. Released 2026-12-12.
 
 | Area                                         | Kind |
 |----------------------------------------------|------|
