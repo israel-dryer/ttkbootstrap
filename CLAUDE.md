@@ -25,16 +25,19 @@ restructuring layout.
 
 ## Status
 
-- **Latest release: 2.2.7** (scrollbar thumb body drawn on Tk 8.6.15+, #1355).
-  `master` reads 2.2.7 and carries no unreleased work.
+- **Latest release: 2.2.8** (Treeview cell padding and column separators on Tk
+  9, #1360/#1361). `master` reads 2.2.8 and carries no unreleased work.
 - **Open issue #1357:** the macOS CI job is pinned to Python 3.13.16 because the
   3.13.17 build drops events to hidden windows (upstream python/cpython#161428).
-  Unpin in `ci.yml` once a fixed build ships.
+  Upstream closed that by reverting the change in Tk, so it is fixed only once a
+  python.org macOS build bundles a Tk release with the revert (8.6.18 final or
+  9.0.5); 3.13.18 has no macOS build. Unpin to that exact version — `"3.13"`
+  resolves to the runner's cached 3.13.17 (tried in #1363).
 - **Open milestones:** `2.2.x` (#7, the rolling bucket for patch releases) and
   `3.0` (#2, holding #1276). When `master` moves to a new minor, move whatever is
   still open in `2.2.x` to the next milestone.
-- **Next change log:** create `development/2_2_8_changes.md` (or `2_3_changes.md`)
-  with the first user-visible change, relative to 2.2.7. Log each change as it
+- **Next change log:** create `development/2_2_9_changes.md` (or `2_3_changes.md`)
+  with the first user-visible change, relative to 2.2.8. Log each change as it
   lands, and keep entries short — what changed and who it affects, not an essay.
 - **conda-forge:** packaged at `conda-forge/ttkbootstrap-feedstock` (recipe
   `recipe/recipe.yaml`). The bot's version-bump PR doesn't touch the run
