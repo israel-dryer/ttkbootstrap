@@ -86,4 +86,4 @@ jobs:
       # build, the suite and the artifact contents.
       - name: Publish to PyPI
         if: github.ref_type == 'tag'
-        uses: pypa/gh-action-pypi-publish@v1.14.2
+        uses: pypa/gh-action-pypi-publish@v1.14.3
