@@ -1865,9 +1865,10 @@ class Tableview(ttk.Frame):
         else:
             tablerows = self.tablerows.copy()
 
-        for iid in selected:
+        for i, iid in enumerate(selected):
             row = self.iidmap.get(iid)
-            index = tablerows.index(row) - 1
+            # rows that reached the top stay there
+            index = max(tablerows.index(row) - 1, i)
             tablerows.remove(row)
             tablerows.insert(index, row)
 
@@ -1891,9 +1892,10 @@ class Tableview(ttk.Frame):
         else:
             tablerows = self._tablerows
 
-        for iid in selected:
+        # start at the bottom, so that adjacent rows do not swap back
+        for i, iid in enumerate(reversed(selected)):
             row = self.iidmap.get(iid)
-            index = tablerows.index(row) + 1
+            index = min(tablerows.index(row) + 1, len(tablerows) - 1 - i)
             tablerows.remove(row)
             tablerows.insert(index, row)
 

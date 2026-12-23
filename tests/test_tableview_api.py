@@ -252,6 +252,22 @@ def test_row_move_verb_is_consistent(root):
     assert any(issubclass(w.category, DeprecationWarning) for w in caught)
 
 
+@pytest.mark.parametrize("selected, up, down", [
+    ("a", "abcd", "bacd"),
+    ("d", "abdc", "abcd"),
+    ("ab", "abcd", "cabd"),
+    ("bc", "bcad", "adbc"),
+    ("ad", "abdc", "bacd"),
+    ("abcd", "abcd", "abcd"),
+])
+def test_move_selected_rows_one_position(root, selected, up, down):
+    for move, expected in (("move_selected_row_up", up), ("move_selected_row_down", down)):
+        tv = Tableview(root, coldata=["n"], rowdata=[["a"], ["b"], ["c"], ["d"]])
+        tv.view.selection_set([r.iid for r in tv.tablerows if r.values[0] in selected])
+        getattr(tv, move)()
+        assert "".join(r.values[0] for r in tv.tablerows) == expected, move
+
+
 def test_column_show_verb_is_consistent(root):
     """`show_selected_column` replaces the odd `unhide` verb; old name warns."""
     import warnings
