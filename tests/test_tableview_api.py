@@ -184,6 +184,37 @@ def test_dead_code_removed():
 
 
 # --------------------------------------------------------------------------
+# column ids after a deletion
+# --------------------------------------------------------------------------
+
+def test_insert_column_after_delete_keeps_ids_unique(root):
+    tv = _make_table(root)
+    tv.delete_column(index=0)
+    new = tv.insert_column("end", "D")
+    tv.fill_empty_columns("d")
+    cells = tv.view.set(tv.tablerows[0].iid)
+    shown = {tv.view.heading(c, "text"): v for c, v in cells.items()}
+    assert shown == {"B": "b1", "C": "c1", "D": "d"}
+    tv.delete_column(cid=new.cid)
+    assert [c.headertext for c in tv.tablecolumns] == ["B", "C"]
+
+
+def test_autofit_and_autoalign_after_delete(root):
+    row = ["x", "a value that needs a much wider column", 12, "text"]
+    tv = Tableview(root, coldata=list("ABCD"), rowdata=[row], autofit=True)
+
+    def layout():
+        return {c.headertext: (tv.view.column(c.cid, "width"), str(tv.view.column(c.cid, "anchor")))
+                for c in tv.tablecolumns}
+
+    before = layout()
+    tv.delete_column(index=0)
+    tv.autofit_columns()
+    tv.autoalign_columns()
+    assert layout() == {name: before[name] for name in "BCD"}
+
+
+# --------------------------------------------------------------------------
 # pagination navigation buttons (glyph icons + boundary-disable)
 # --------------------------------------------------------------------------
 

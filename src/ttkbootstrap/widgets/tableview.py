@@ -1056,7 +1056,8 @@ class Tableview(ttk.Frame):
         """
         self.reset_table()
         colcount = len(self.tablecolumns)
-        cid = colcount
+        # after a deletion, the column count can be the id of a remaining column
+        cid = max(self.cidmap, default=-1) + 1
         if index == END:
             index = -1
         elif index > colcount - 1:
@@ -2086,8 +2087,8 @@ class Tableview(ttk.Frame):
                 width = max(old_width, new_width)
                 col_widths[i] = width
 
-        for i, width in enumerate(col_widths):
-            self.view.column(i, width=width)
+        for column, width in zip(self.tablecolumns, col_widths):
+            self.view.column(column.cid, width=width)
 
     # COLUMN AND HEADER ALIGNMENT
 
@@ -2100,12 +2101,13 @@ class Tableview(ttk.Frame):
 
         values = self._tablerows[0]._values
         for i, value in enumerate(values):
+            cid = self.tablecolumns[i].cid
             if str(value).isnumeric():
-                self.view.column(i, anchor=E)
-                self.view.heading(i, anchor=E)
+                self.view.column(cid, anchor=E)
+                self.view.heading(cid, anchor=E)
             else:
-                self.view.column(i, anchor=W)
-                self.view.heading(i, anchor=W)
+                self.view.column(cid, anchor=W)
+                self.view.heading(cid, anchor=W)
 
     def align_column_left(self, event=None, cid=None):
         """Left align the column text. This can be triggered by
