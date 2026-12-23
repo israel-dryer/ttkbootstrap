@@ -897,7 +897,7 @@ class Tableview(ttk.Frame):
         elif index is not None and visible:
             self.tablecolumns_visible[int(index)].delete()
 
-        elif index is None and not visible:
+        elif index is not None:
             self.tablecolumns[int(index)].delete()
 
     def delete_columns(self, indices=None, cids=None, visible=True):
@@ -932,8 +932,10 @@ class Tableview(ttk.Frame):
             for cid in cids:
                 self.delete_column(cid=cid)
         elif indices is not None:
-            for index in indices:
-                self.delete_column(index=index, visible=visible)
+            # look up all columns first: each deletion shifts the indices
+            columns = self.tablecolumns_visible if visible else self.tablecolumns
+            for column in dict.fromkeys([columns[int(i)] for i in indices]):
+                column.delete()
 
     def delete_row(self, index=None, iid=None, visible=True):
         """Delete a record from the data set.
@@ -966,12 +968,10 @@ class Tableview(ttk.Frame):
             # visible index
             if visible:
                 record = self.tablerows_visible[index]
-                record.delete()
-            # original index
+            # original index, in the order that `reset_table` restores
             else:
-                for record in self.tablerows:
-                    if record._sort == index:
-                        record.delete()
+                record = sorted(self.tablerows, key=lambda x: x._sort)[index]
+            record.delete()
 
     def delete_rows(self, indices=None, iids=None, visible=True):
         """Delete rows specified by indices or iids.
@@ -985,8 +985,13 @@ class Tableview(ttk.Frame):
                 self.delete_row(iid=iid)
         # remove records by index
         elif indices is not None:
-            for index in indices:
-                self.delete_row(index=index, visible=visible)
+            # look up all rows first: each deletion shifts the indices
+            if visible:
+                rows = self.tablerows_visible
+            else:
+                rows = sorted(self.tablerows, key=lambda x: x._sort)
+            for record in dict.fromkeys([rows[i] for i in indices]):
+                record.delete()
         # remove ALL records
         else:
             self._tablerows.clear()

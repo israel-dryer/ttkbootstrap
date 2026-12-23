@@ -134,6 +134,47 @@ def test_insert_row_empty_values_raises(root):
 
 
 # --------------------------------------------------------------------------
+# deletion by index
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("visible", [True, False])
+@pytest.mark.parametrize("paginated", [False, True])
+def test_delete_rows_by_indices(root, visible, paginated):
+    tv = Tableview(root, coldata=["n"], rowdata=[["a"], ["b"], ["c"], ["d"]],
+                   paginated=paginated, pagesize=2)
+    tv.delete_rows(indices=[0, 1], visible=visible)
+    assert [row.values[0] for row in tv.tablerows] == ["c", "d"]
+
+
+@pytest.mark.parametrize("visible", [True, False])
+def test_delete_columns_by_indices(root, visible):
+    tv = Tableview(root, coldata=list("abcd"), rowdata=[[1, 2, 3, 4]])
+    tv.delete_columns(indices=[0, 1], visible=visible)
+    assert [c.headertext for c in tv.tablecolumns] == ["c", "d"]
+    assert tv.tablerows[0].values == [3, 4]
+
+
+def test_delete_by_original_index(root):
+    tv = Tableview(root, coldata=["n", "v"], rowdata=[["a", 1], ["b", 2], ["c", 3]])
+    tv.sort_column_data(cid=0, sort=1)  # shown as c, b, a
+    tv.delete_row(index=0, visible=False)
+    assert [row.values[0] for row in tv.tablerows] == ["c", "b"]
+    tv.move_column_to_last(cid=0)  # shown as v, n
+    tv.delete_column(index=0, visible=False)
+    assert [c.headertext for c in tv.tablecolumns] == ["v"]
+
+
+def test_delete_by_original_index_out_of_view(root):
+    tv = Tableview(root, coldata=["n", "v"], rowdata=[["a", 1], ["b", 2]])
+    tv.search_table_data("a", "n")
+    tv.delete_row(index=1, visible=False)
+    tv.hide_selected_column(cid=1)
+    tv.delete_column(index=1, visible=False)
+    assert [row.values for row in tv.tablerows] == [["a"]]
+    assert [c.headertext for c in tv.tablecolumns] == ["n"]
+
+
+# --------------------------------------------------------------------------
 # dead code removed
 # --------------------------------------------------------------------------
 
