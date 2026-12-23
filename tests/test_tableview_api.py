@@ -60,6 +60,61 @@ def test_delete_column_by_cid(root):
     assert len(tv.tablecolumns) == 2
 
 
+def _first_cells(rows):
+    return [row.values[0] for row in rows]
+
+
+def _abcd(root, **kwargs):
+    return Tableview(root, coldata=["n"], rowdata=[["a"], ["b"], ["c"], ["d"]], **kwargs)
+
+
+@pytest.mark.parametrize("paginated", [False, True])
+def test_delete_row_shown_by_a_search(root, paginated):
+    tv = _abcd(root, paginated=paginated)
+    tv.search_table_data("b", "n")
+    tv.delete_row(iid=tv.tablerows_visible[0].iid)
+    assert _first_cells(tv.tablerows_filtered) == []
+    assert _first_cells(tv.tablerows_visible) == []
+    tv.reset_table()
+    assert _first_cells(tv.tablerows_visible) == ["a", "c", "d"]
+
+
+def test_delete_row_hidden_by_a_search(root):
+    tv = _abcd(root)
+    iid = tv.tablerows[1].iid
+    tv.search_table_data("a", "n")
+    tv.delete_row(iid=iid)
+    assert _first_cells(tv.tablerows) == ["a", "c", "d"]
+    assert _first_cells(tv.tablerows_visible) == ["a"]
+
+
+@pytest.mark.parametrize("shown_before", [False, True])
+def test_delete_row_on_another_page(root, shown_before):
+    tv = _abcd(root, paginated=True, pagesize=2)
+    if shown_before:
+        tv.goto_next_page()
+        tv.goto_first_page()
+    tv.get_row(index=3).delete()
+    assert _first_cells(tv.tablerows) == ["a", "b", "c"]
+    assert _first_cells(tv.tablerows_visible) == ["a", "b"]
+
+
+def test_delete_only_row_of_the_last_page(root):
+    tv = _abcd(root, paginated=True, pagesize=3)
+    tv.goto_last_page()
+    tv.delete_row(index=0)
+    assert _first_cells(tv.tablerows_visible) == ["a", "b", "c"]
+
+
+def test_delete_hidden_column(root):
+    tv = _make_table(root)
+    tv.hide_selected_column(cid=1)
+    tv.delete_column(cid=1)
+    cells = tv.view.set(tv.tablerows[0].iid)
+    shown = {tv.view.heading(c, "text"): cells[c] for c in tv.view.cget("displaycolumns")}
+    assert shown == {"A": "a1", "C": "c1"}
+
+
 def test_header_rightclick_menu_master_is_the_table(root):
     # Regression: ``self.master = self.master`` never set master from the arg.
     tv = _make_table(root)

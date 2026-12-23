@@ -237,7 +237,7 @@ class TableColumn:
         dcols = list(self.view.cget("displaycolumns"))
         if "#all" in dcols:
             dcols = cols
-        else:
+        elif self.cid in dcols:
             dcols.remove(self.cid)
 
         # remove cid mapping
@@ -354,12 +354,17 @@ class TableRow:
 
     def delete(self) -> None:
         """Delete the row from the dataset"""
-        if self.iid:
-            self._table.iidmap.pop(self.iid)
-            self._table.tablerows_visible.remove(self)
-            self._table._tablerows.remove(self)
-            self._table.load_table_data()
+        table = self._table
+        for rows in (table.tablerows, table.tablerows_filtered, table.tablerows_visible):
+            if self in rows:
+                rows.remove(self)
+        # a row that was never shown has no Treeview item
+        if self._iid is not None:
+            table.iidmap.pop(self.iid)
             self.view.delete(self.iid)
+        table.load_table_data()
+        if not table.tablerows_visible:
+            table.goto_page()
 
     def hide(self) -> None:
         """Remove the row from the data table view"""
