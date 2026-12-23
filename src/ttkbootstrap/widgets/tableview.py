@@ -1641,17 +1641,11 @@ class Tableview(ttk.Frame):
         if len(criteria) == 0:
             return  # nothing is selected
 
-        if self.is_filtered:
-            for row in self.tablerows_visible:
-                if row.iid not in criteria:
-                    row.hide()
-                    self.tablerows_filtered.remove(row)
-        else:
-            self._filtered = True
-            self.tablerows_filtered.clear()
-            for row in self.tablerows_visible:
-                if row.iid in criteria:
-                    self.tablerows_filtered.append(row)
+        # the selection is on the current page, so no other row can stay
+        self._filtered = True
+        self._tablerows_filtered = [
+            row for row in self.tablerows_visible if row.iid in criteria
+        ]
         self._rowindex.set(0)
         self.load_table_data()
 

@@ -268,6 +268,19 @@ def test_pagination_middle_page_all_enabled(root):
     assert not any(_nav_disabled(tv).values())
 
 
+@pytest.mark.parametrize("paginated", [False, True])
+@pytest.mark.parametrize("searched", [False, True])
+def test_filter_to_selected_rows_keeps_only_the_selection(root, paginated, searched):
+    tv = Tableview(root, coldata=["n"], rowdata=[["a1"], ["a2"], ["a3"], ["a4"], ["b"]],
+                   paginated=paginated, pagesize=2)
+    if searched:
+        tv.search_table_data("a")
+    tv.view.selection_set(tv.tablerows_visible[1].iid)
+    tv.filter_to_selected_rows()
+    assert [r.values[0] for r in tv.tablerows_filtered] == ["a2"]
+    assert [r.values[0] for r in tv.tablerows_visible] == ["a2"]
+
+
 # --------------------------------------------------------------------------
 # verb-rename slice: canonical names + deprecated aliases
 # --------------------------------------------------------------------------
