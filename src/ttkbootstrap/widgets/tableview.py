@@ -237,7 +237,7 @@ class TableColumn:
         dcols = list(self.view.cget("displaycolumns"))
         if "#all" in dcols:
             dcols = cols
-        else:
+        elif self.cid in dcols:
             dcols.remove(self.cid)
 
         # remove cid mapping
@@ -354,12 +354,17 @@ class TableRow:
 
     def delete(self) -> None:
         """Delete the row from the dataset"""
-        if self.iid:
-            self._table.iidmap.pop(self.iid)
-            self._table.tablerows_visible.remove(self)
-            self._table._tablerows.remove(self)
-            self._table.load_table_data()
+        table = self._table
+        for rows in (table.tablerows, table.tablerows_filtered, table.tablerows_visible):
+            if self in rows:
+                rows.remove(self)
+        # a row that was never shown has no Treeview item
+        if self._iid is not None:
+            table.iidmap.pop(self.iid)
             self.view.delete(self.iid)
+        table.load_table_data()
+        if not table.tablerows_visible:
+            table.goto_page()
 
     def hide(self) -> None:
         """Remove the row from the data table view"""
@@ -892,7 +897,7 @@ class Tableview(ttk.Frame):
         elif index is not None and visible:
             self.tablecolumns_visible[int(index)].delete()
 
-        elif index is None and not visible:
+        elif index is not None:
             self.tablecolumns[int(index)].delete()
 
     def delete_columns(self, indices=None, cids=None, visible=True):
@@ -927,8 +932,10 @@ class Tableview(ttk.Frame):
             for cid in cids:
                 self.delete_column(cid=cid)
         elif indices is not None:
-            for index in indices:
-                self.delete_column(index=index, visible=visible)
+            # look up all columns first: each deletion shifts the indices
+            columns = self.tablecolumns_visible if visible else self.tablecolumns
+            for column in dict.fromkeys([columns[int(i)] for i in indices]):
+                column.delete()
 
     def delete_row(self, index=None, iid=None, visible=True):
         """Delete a record from the data set.
@@ -961,12 +968,10 @@ class Tableview(ttk.Frame):
             # visible index
             if visible:
                 record = self.tablerows_visible[index]
-                record.delete()
-            # original index
+            # original index, in the order that `reset_table` restores
             else:
-                for record in self.tablerows:
-                    if record._sort == index:
-                        record.delete()
+                record = sorted(self.tablerows, key=lambda x: x._sort)[index]
+            record.delete()
 
     def delete_rows(self, indices=None, iids=None, visible=True):
         """Delete rows specified by indices or iids.
@@ -980,8 +985,13 @@ class Tableview(ttk.Frame):
                 self.delete_row(iid=iid)
         # remove records by index
         elif indices is not None:
-            for index in indices:
-                self.delete_row(index=index, visible=visible)
+            # look up all rows first: each deletion shifts the indices
+            if visible:
+                rows = self.tablerows_visible
+            else:
+                rows = sorted(self.tablerows, key=lambda x: x._sort)
+            for record in dict.fromkeys([rows[i] for i in indices]):
+                record.delete()
         # remove ALL records
         else:
             self._tablerows.clear()
@@ -1046,7 +1056,8 @@ class Tableview(ttk.Frame):
         """
         self.reset_table()
         colcount = len(self.tablecolumns)
-        cid = colcount
+        # after a deletion, the column count can be the id of a remaining column
+        cid = max(self.cidmap, default=-1) + 1
         if index == END:
             index = -1
         elif index > colcount - 1:
@@ -1630,17 +1641,11 @@ class Tableview(ttk.Frame):
         if len(criteria) == 0:
             return  # nothing is selected
 
-        if self.is_filtered:
-            for row in self.tablerows_visible:
-                if row.iid not in criteria:
-                    row.hide()
-                    self.tablerows_filtered.remove(row)
-        else:
-            self._filtered = True
-            self.tablerows_filtered.clear()
-            for row in self.tablerows_visible:
-                if row.iid in criteria:
-                    self.tablerows_filtered.append(row)
+        # the selection is on the current page, so no other row can stay
+        self._filtered = True
+        self._tablerows_filtered = [
+            row for row in self.tablerows_visible if row.iid in criteria
+        ]
         self._rowindex.set(0)
         self.load_table_data()
 
@@ -1855,9 +1860,10 @@ class Tableview(ttk.Frame):
         else:
             tablerows = self.tablerows.copy()
 
-        for iid in selected:
+        for i, iid in enumerate(selected):
             row = self.iidmap.get(iid)
-            index = tablerows.index(row) - 1
+            # rows that reached the top stay there
+            index = max(tablerows.index(row) - 1, i)
             tablerows.remove(row)
             tablerows.insert(index, row)
 
@@ -1881,9 +1887,10 @@ class Tableview(ttk.Frame):
         else:
             tablerows = self._tablerows
 
-        for iid in selected:
+        # start at the bottom, so that adjacent rows do not swap back
+        for i, iid in enumerate(reversed(selected)):
             row = self.iidmap.get(iid)
-            index = tablerows.index(row) + 1
+            index = min(tablerows.index(row) + 1, len(tablerows) - 1 - i)
             tablerows.remove(row)
             tablerows.insert(index, row)
 
@@ -2074,8 +2081,8 @@ class Tableview(ttk.Frame):
                 width = max(old_width, new_width)
                 col_widths[i] = width
 
-        for i, width in enumerate(col_widths):
-            self.view.column(i, width=width)
+        for column, width in zip(self.tablecolumns, col_widths):
+            self.view.column(column.cid, width=width)
 
     # COLUMN AND HEADER ALIGNMENT
 
@@ -2088,12 +2095,13 @@ class Tableview(ttk.Frame):
 
         values = self._tablerows[0]._values
         for i, value in enumerate(values):
+            cid = self.tablecolumns[i].cid
             if str(value).isnumeric():
-                self.view.column(i, anchor=E)
-                self.view.heading(i, anchor=E)
+                self.view.column(cid, anchor=E)
+                self.view.heading(cid, anchor=E)
             else:
-                self.view.column(i, anchor=W)
-                self.view.heading(i, anchor=W)
+                self.view.column(cid, anchor=W)
+                self.view.heading(cid, anchor=W)
 
     def align_column_left(self, event=None, cid=None):
         """Left align the column text. This can be triggered by

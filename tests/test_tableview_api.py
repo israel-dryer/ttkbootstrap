@@ -60,6 +60,61 @@ def test_delete_column_by_cid(root):
     assert len(tv.tablecolumns) == 2
 
 
+def _first_cells(rows):
+    return [row.values[0] for row in rows]
+
+
+def _abcd(root, **kwargs):
+    return Tableview(root, coldata=["n"], rowdata=[["a"], ["b"], ["c"], ["d"]], **kwargs)
+
+
+@pytest.mark.parametrize("paginated", [False, True])
+def test_delete_row_shown_by_a_search(root, paginated):
+    tv = _abcd(root, paginated=paginated)
+    tv.search_table_data("b", "n")
+    tv.delete_row(iid=tv.tablerows_visible[0].iid)
+    assert _first_cells(tv.tablerows_filtered) == []
+    assert _first_cells(tv.tablerows_visible) == []
+    tv.reset_table()
+    assert _first_cells(tv.tablerows_visible) == ["a", "c", "d"]
+
+
+def test_delete_row_hidden_by_a_search(root):
+    tv = _abcd(root)
+    iid = tv.tablerows[1].iid
+    tv.search_table_data("a", "n")
+    tv.delete_row(iid=iid)
+    assert _first_cells(tv.tablerows) == ["a", "c", "d"]
+    assert _first_cells(tv.tablerows_visible) == ["a"]
+
+
+@pytest.mark.parametrize("shown_before", [False, True])
+def test_delete_row_on_another_page(root, shown_before):
+    tv = _abcd(root, paginated=True, pagesize=2)
+    if shown_before:
+        tv.goto_next_page()
+        tv.goto_first_page()
+    tv.get_row(index=3).delete()
+    assert _first_cells(tv.tablerows) == ["a", "b", "c"]
+    assert _first_cells(tv.tablerows_visible) == ["a", "b"]
+
+
+def test_delete_only_row_of_the_last_page(root):
+    tv = _abcd(root, paginated=True, pagesize=3)
+    tv.goto_last_page()
+    tv.delete_row(index=0)
+    assert _first_cells(tv.tablerows_visible) == ["a", "b", "c"]
+
+
+def test_delete_hidden_column(root):
+    tv = _make_table(root)
+    tv.hide_selected_column(cid=1)
+    tv.delete_column(cid=1)
+    cells = tv.view.set(tv.tablerows[0].iid)
+    shown = {tv.view.heading(c, "text"): cells[c] for c in tv.view.cget("displaycolumns")}
+    assert shown == {"A": "a1", "C": "c1"}
+
+
 def test_header_rightclick_menu_master_is_the_table(root):
     # Regression: ``self.master = self.master`` never set master from the arg.
     tv = _make_table(root)
@@ -79,12 +134,84 @@ def test_insert_row_empty_values_raises(root):
 
 
 # --------------------------------------------------------------------------
+# deletion by index
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("visible", [True, False])
+@pytest.mark.parametrize("paginated", [False, True])
+def test_delete_rows_by_indices(root, visible, paginated):
+    tv = Tableview(root, coldata=["n"], rowdata=[["a"], ["b"], ["c"], ["d"]],
+                   paginated=paginated, pagesize=2)
+    tv.delete_rows(indices=[0, 1], visible=visible)
+    assert [row.values[0] for row in tv.tablerows] == ["c", "d"]
+
+
+@pytest.mark.parametrize("visible", [True, False])
+def test_delete_columns_by_indices(root, visible):
+    tv = Tableview(root, coldata=list("abcd"), rowdata=[[1, 2, 3, 4]])
+    tv.delete_columns(indices=[0, 1], visible=visible)
+    assert [c.headertext for c in tv.tablecolumns] == ["c", "d"]
+    assert tv.tablerows[0].values == [3, 4]
+
+
+def test_delete_by_original_index(root):
+    tv = Tableview(root, coldata=["n", "v"], rowdata=[["a", 1], ["b", 2], ["c", 3]])
+    tv.sort_column_data(cid=0, sort=1)  # shown as c, b, a
+    tv.delete_row(index=0, visible=False)
+    assert [row.values[0] for row in tv.tablerows] == ["c", "b"]
+    tv.move_column_to_last(cid=0)  # shown as v, n
+    tv.delete_column(index=0, visible=False)
+    assert [c.headertext for c in tv.tablecolumns] == ["v"]
+
+
+def test_delete_by_original_index_out_of_view(root):
+    tv = Tableview(root, coldata=["n", "v"], rowdata=[["a", 1], ["b", 2]])
+    tv.search_table_data("a", "n")
+    tv.delete_row(index=1, visible=False)
+    tv.hide_selected_column(cid=1)
+    tv.delete_column(index=1, visible=False)
+    assert [row.values for row in tv.tablerows] == [["a"]]
+    assert [c.headertext for c in tv.tablecolumns] == ["n"]
+
+
+# --------------------------------------------------------------------------
 # dead code removed
 # --------------------------------------------------------------------------
 
 def test_dead_code_removed():
     for name in ("reset_row_sort", "_build_table_rows", "_build_table_columns"):
         assert not hasattr(Tableview, name)
+
+
+# --------------------------------------------------------------------------
+# column ids after a deletion
+# --------------------------------------------------------------------------
+
+def test_insert_column_after_delete_keeps_ids_unique(root):
+    tv = _make_table(root)
+    tv.delete_column(index=0)
+    new = tv.insert_column("end", "D")
+    tv.fill_empty_columns("d")
+    cells = tv.view.set(tv.tablerows[0].iid)
+    shown = {tv.view.heading(c, "text"): v for c, v in cells.items()}
+    assert shown == {"B": "b1", "C": "c1", "D": "d"}
+    tv.delete_column(cid=new.cid)
+    assert [c.headertext for c in tv.tablecolumns] == ["B", "C"]
+
+
+def test_autofit_and_autoalign_after_delete(root):
+    row = ["x", "a value that needs a much wider column", 12, "text"]
+    tv = Tableview(root, coldata=list("ABCD"), rowdata=[row], autofit=True)
+
+    def layout():
+        return {c.headertext: (tv.view.column(c.cid, "width"), str(tv.view.column(c.cid, "anchor")))
+                for c in tv.tablecolumns}
+
+    before = layout()
+    tv.delete_column(index=0)
+    tv.autofit_columns()
+    tv.autoalign_columns()
+    assert layout() == {name: before[name] for name in "BCD"}
 
 
 # --------------------------------------------------------------------------
@@ -141,6 +268,19 @@ def test_pagination_middle_page_all_enabled(root):
     assert not any(_nav_disabled(tv).values())
 
 
+@pytest.mark.parametrize("paginated", [False, True])
+@pytest.mark.parametrize("searched", [False, True])
+def test_filter_to_selected_rows_keeps_only_the_selection(root, paginated, searched):
+    tv = Tableview(root, coldata=["n"], rowdata=[["a1"], ["a2"], ["a3"], ["a4"], ["b"]],
+                   paginated=paginated, pagesize=2)
+    if searched:
+        tv.search_table_data("a")
+    tv.view.selection_set(tv.tablerows_visible[1].iid)
+    tv.filter_to_selected_rows()
+    assert [r.values[0] for r in tv.tablerows_filtered] == ["a2"]
+    assert [r.values[0] for r in tv.tablerows_visible] == ["a2"]
+
+
 # --------------------------------------------------------------------------
 # verb-rename slice: canonical names + deprecated aliases
 # --------------------------------------------------------------------------
@@ -154,6 +294,22 @@ def test_row_move_verb_is_consistent(root):
         warnings.simplefilter("always")
         tv.move_row_down()  # no selection -> no-op, but must warn
     assert any(issubclass(w.category, DeprecationWarning) for w in caught)
+
+
+@pytest.mark.parametrize("selected, up, down", [
+    ("a", "abcd", "bacd"),
+    ("d", "abdc", "abcd"),
+    ("ab", "abcd", "cabd"),
+    ("bc", "bcad", "adbc"),
+    ("ad", "abdc", "bacd"),
+    ("abcd", "abcd", "abcd"),
+])
+def test_move_selected_rows_one_position(root, selected, up, down):
+    for move, expected in (("move_selected_row_up", up), ("move_selected_row_down", down)):
+        tv = Tableview(root, coldata=["n"], rowdata=[["a"], ["b"], ["c"], ["d"]])
+        tv.view.selection_set([r.iid for r in tv.tablerows if r.values[0] in selected])
+        getattr(tv, move)()
+        assert "".join(r.values[0] for r in tv.tablerows) == expected, move
 
 
 def test_column_show_verb_is_consistent(root):
