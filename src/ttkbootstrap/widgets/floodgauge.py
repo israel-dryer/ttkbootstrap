@@ -321,6 +321,7 @@ class Floodgauge(ConfigureDelegationMixin, Canvas):
 
         where ``interval`` is the time in milliseconds between animation steps
         (defaults to 20ms for indeterminate mode, 50ms for determinate mode).
+        A call while the animation runs restarts it with the new interval.
 
         The pre-2.0 ``start(step_size, interval)`` form is still accepted
         through 2.x with a ``DeprecationWarning`` (removed in 3.0); the per-mode
@@ -334,6 +335,7 @@ class Floodgauge(ConfigureDelegationMixin, Canvas):
         if interval is None:
             interval = 20 if self._mode == "indeterminate" else 50
 
+        self.stop()
         self._running = True
         self._pulse_direction = 1
         self._run_animation(interval)
