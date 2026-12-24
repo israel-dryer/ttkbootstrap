@@ -587,6 +587,7 @@ class Meter(ConfigureDelegationMixin, Frame):
             normalized = 0
         else:
             normalized = (amount_used - amount_min) / range_size
+            normalized = max(0.0, min(1.0, normalized))
 
         value = int(normalized * self._arc_range + self._arc_offset)
         return value

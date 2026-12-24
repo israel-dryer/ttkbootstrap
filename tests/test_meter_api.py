@@ -76,6 +76,14 @@ def test_double_var_keeps_fractional_value(root):
     assert m.amount_used_display_var.get() == "2.5"
 
 
+def test_arc_stays_within_the_range(root):
+    m = _make(root, amount_min=10, amount_total=100, amount_used=0)
+    assert m._meter_value() == m.cget("arc_offset")
+    m.configure(amount_used=150)
+    assert m._meter_value() == m.cget("arc_offset") + m.cget("arc_range")
+    assert m.amount_used_display_var.get() == "150"  # the label keeps the value
+
+
 # --------------------------------------------------------------------------
 # single-seam scaling: no double-scale on round-trip
 # --------------------------------------------------------------------------
