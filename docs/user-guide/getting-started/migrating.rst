@@ -197,8 +197,10 @@ theme by its generated variant name:
 
    app = ttk.App(theme="midnight-dark")
 
-Your accents and that mode's background and foreground carry over verbatim.
-Three things deliberately do not:
+That mode's background and foreground carry over exactly. Your accents carry over
+as the starting point for each mode's colors, so the color you see can differ from
+the one you wrote (see `Keeping your exact colors`_). Three things are not carried
+over:
 
 - **The plumbing colors** — ``border``, ``inputbg``, ``inputfg``, ``selectbg``,
   ``selectfg``, and ``active`` are dropped, because 2.x derives all six from the
@@ -212,9 +214,48 @@ Three things deliberately do not:
   matched pair that :meth:`toggle_theme <ttkbootstrap.Style.toggle_theme>` can
   flip between.
 
-Expect the result to be very close rather than pixel-identical: an accent is
-re-derived per mode for contrast, so a dark theme's authored ``#6a5acd`` may
-resolve a step lighter.
+Keeping your exact colors
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``Theme`` adjusts accents for contrast in each mode. In a light theme,
+``primary``, ``secondary``, ``success``, and ``danger`` come out 20% darker than
+you wrote them, while ``info`` and ``warning`` are unchanged. In a dark theme, all
+six come out 20% lighter.
+
+When a color has to match exactly, such as a brand color, set it on the generated
+definitions and register those yourself, in place of calling ``register()``:
+
+.. code-block:: python
+
+   import ttkbootstrap as ttk
+
+   brand = ttk.Theme(
+       name="brand",
+       primary="#5599ff", secondary="#adb5bd",
+       success="#02b875", info="#17a2b8",
+       warning="#d4aa00", danger="#bb0000",
+       light=dict(background="#ffffff", foreground="#343a40"),
+       dark=dict(background="#212529", foreground="#f8f9fa"),
+   )
+
+   app = ttk.App()
+
+   for definition in brand.to_definitions():
+       colors = definition.colors
+       for role in ("primary", "secondary", "success", "info", "warning", "danger"):
+           colors.set(role, getattr(brand, role))
+       if definition.mode == "light":
+           colors.set("inputbg", "#f9f9f9")
+           colors.set("border", "#e5e5e5")
+       app.style.register_theme(definition)
+
+   app.theme_use("brand-light")
+   app.mainloop()
+
+The accents are now used as written in both modes, and ``toggle_theme()`` still
+flips between them. The same call sets any other 1.x color, as ``inputbg`` and
+``border`` show here. Check that the colors you set are readable in each mode,
+since they are no longer adjusted for you.
 
 .. admonition:: Keeping the JSON instead
    :class: note
@@ -369,8 +410,8 @@ Appearance refinements
 restyles several widgets. You may notice: solid buttons gain a subtle hairline
 border; scrollbars are restyled; an input shows its accent color on **focus** only,
 not on hover; and the date picker opens as a frameless popover that dismisses on an
-outside click or ``Escape``. None of these need a code change. Pin exact 1.x colors,
-if you need them, by authoring your own theme.
+outside click or ``Escape``. None of these need a code change. If you need exact 1.x
+colors, see `Keeping your exact colors`_.
 
 .. admonition:: Accent buttons on a matching accent surface
    :class: note
