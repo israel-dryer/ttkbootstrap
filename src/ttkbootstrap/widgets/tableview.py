@@ -956,9 +956,10 @@ class Tableview(ttk.Frame):
                 A unique record identifier.
 
             visible (bool):
-                Indicates that the record index is relative to the current
-                records in view, otherwise, the original data set index is
-                used if False.
+                If True, the index is relative to the records in view. If
+                False, it is the position in the original data set, starting
+                with index 0: the order that `reset_table` restores, not the
+                current sorted or moved order that `get_row` uses.
         """
         # delete from iid
         if iid is not None:
@@ -978,6 +979,20 @@ class Tableview(ttk.Frame):
 
         If both indices and iids are None, then all records in the
         table will be deleted.
+
+        Parameters:
+
+            indices (list[int]):
+                A list of record indices to delete. All of them refer to
+                the table as it is before the first deletion.
+
+            iids (list[str]):
+                A list of unique record identifiers to delete.
+
+            visible (bool):
+                If True, the indices are relative to the records in view.
+                If False, they are positions in the original data set, as
+                in `delete_row`.
         """
         # remove records by iid
         if iids is not None:
