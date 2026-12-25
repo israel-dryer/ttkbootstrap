@@ -438,3 +438,11 @@ def test_style_stays_on_the_wrapper_frame(root):
     # reporting the frame's style, not the inner Treeview's.
     tv = _make_table(root)
     assert str(tv.cget("style")) != str(tv.view.cget("style"))
+
+
+def test_get_column_by_visible_index(root):
+    tv = Tableview(root, coldata=["a", "b", "c"], rowdata=[(1, 2, 3)])
+    assert tv.get_column(index=1, visible=True).headertext == "b"
+    tv.get_column(index=0).hide()
+    assert tv.get_column(index=0, visible=True).headertext == "b"
+    assert tv.get_column(index=2, visible=True) is None
