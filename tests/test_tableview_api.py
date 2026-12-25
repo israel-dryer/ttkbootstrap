@@ -504,3 +504,22 @@ def test_sort_inserted_column_with_a_full_row_first(root):
     tv.insert_row(0, ["c", 3.5])
     tv.sort_column_data(cid=1, sort=0)
     assert [row.values[1] for row in tv.tablerows] == ["", "", 3.5]
+
+
+@pytest.mark.parametrize(
+    "cells, ascending",
+    [
+        ([3.0, float("nan"), 1.0, 2.0], ["nan", "1.0", "2.0", "3.0"]),
+        ([3, float("nan"), 1, "n/a", 2], ["nan", "1", "2", "3", "n/a"]),
+        ([3, "nan", 1, None, 2, 0], ["nan", "None", "0", "1", "2", "3"]),
+        (["bob", float("nan"), "Al"], ["nan", "Al", "bob"]),
+    ],
+)
+def test_sort_column_puts_nan_with_the_blank_cells(root, cells, ascending):
+    tv = Tableview(root, coldata=["v"], rowdata=[[c] for c in cells])
+    tv.sort_column_data(cid=0, sort=0)
+    assert [str(row.values[0]) for row in tv.tablerows] == ascending
+    tv.sort_column_data(cid=0, sort=1)
+    missing = [v for v in ascending if v in ("nan", "None")]
+    present = ascending[len(missing):]
+    assert [str(row.values[0]) for row in tv.tablerows] == present[::-1] + missing

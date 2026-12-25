@@ -21,14 +21,28 @@ ASCENDING = 0
 DESCENDING = 1
 
 
+def _is_nan(value):
+    """Return whether the value is NaN, which never equals itself."""
+    try:
+        return bool(value != value)
+    except (TypeError, ValueError):
+        return False
+
+
+def _sort_key(value):
+    """Order NaN cells, then other values by their own comparison."""
+    return (0, 0) if _is_nan(value) else (1, value)
+
+
 def _mixed_sort_key(value):
-    """Order blank cells, then numbers and numeric strings, then text."""
-    if value is None or value == "":
+    """Order blank and NaN cells, then numbers and numeric strings, then text."""
+    if value is None or value == "" or _is_nan(value):
         return 0, 0
     try:
-        return 1, float(value)
-    except (TypeError, ValueError):
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
         return 2, str(value)
+    return (0, 0) if _is_nan(number) else (1, number)
 
 
 class TableColumn:
@@ -1485,7 +1499,9 @@ class Tableview(ttk.Frame):
 
         try:
             sortedrows = sorted(
-                tablerows, reverse=columnsort, key=lambda x: x.values[index]
+                tablerows,
+                reverse=columnsort,
+                key=lambda x: _sort_key(x.values[index]),
             )
         except (TypeError, IndexError):
             # mixed types, missing values or short rows
