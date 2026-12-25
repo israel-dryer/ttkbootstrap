@@ -335,9 +335,12 @@ class Floodgauge(ConfigureDelegationMixin, Canvas):
         if interval is None:
             interval = 20 if self._mode == "indeterminate" else 50
 
+        # A restart keeps the direction; resetting it would pin the pulse to the
+        # far end when `start` is called repeatedly.
+        if not self._running:
+            self._pulse_direction = 1
         self.stop()
         self._running = True
-        self._pulse_direction = 1
         self._run_animation(interval)
 
     def stop(self) -> None:
