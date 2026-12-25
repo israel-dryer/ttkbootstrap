@@ -7,6 +7,7 @@ Changes since **2.2.9**. Unreleased.
 | **DateEntry in the readonly and disabled state** | Fix  |
 | **Meter values outside the range**               | Fix  |
 | **Tableview `get_column` by visible index**      | Fix  |
+| **Tableview methods with the `cid` of a column** | Fix  |
 | **Meter `meter_type` after construction**        | Fix  |
 | **Floodgauge `start` while it runs**             | Fix  |
 
@@ -41,6 +42,16 @@ position in the view, or `None` if there is none.
 
 **Affected**: `Tableview.get_column` called with `visible=True`.
 (#1375, by @M-Colley)
+
+## Tableview methods with the `cid` of a column *(Fix)*
+
+`TableColumn.cid` is a string, and several methods found only an integer id.
+`get_column(cid=column.cid)` returned `None`, and moving, hiding, showing or
+filtering a column by its `cid` raised `AttributeError`. Both forms now work.
+
+**Affected**: `Tableview.get_column`, `move_column_*`, `hide_selected_column`,
+`show_selected_column` and `filter_column_to_value` called with `column.cid`.
+(#1379)
 
 ## Meter `meter_type` after construction *(Fix)*
 

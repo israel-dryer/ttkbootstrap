@@ -443,7 +443,7 @@ Properties
 .. py:attribute:: cidmap
    :noindex:
 
-   A mapping of cid to ``TableColumn``. ``iidmap`` maps iid to ``TableRow``.
+   A mapping of cid, as an integer, to ``TableColumn``. ``iidmap`` maps iid to ``TableRow``.
 
    :type: dict
 
