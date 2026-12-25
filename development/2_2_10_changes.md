@@ -51,6 +51,7 @@ filtering a column by its `cid` raised `AttributeError`. Both forms now work.
 
 **Affected**: `Tableview.get_column`, `move_column_*`, `hide_selected_column`,
 `show_selected_column` and `filter_column_to_value` called with `column.cid`.
+(#1379)
 
 ## Meter `meter_type` after construction *(Fix)*
 
