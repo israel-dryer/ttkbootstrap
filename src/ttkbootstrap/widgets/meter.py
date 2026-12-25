@@ -269,6 +269,8 @@ class Meter(ConfigureDelegationMixin, Frame):
         self._set_arc_offset_range(
             opts["meter_type"], opts["arc_offset"], opts["arc_range"]
         )
+        self._user_arc_offset = opts["arc_offset"]
+        self._user_arc_range = opts["arc_range"]
         self._towards_maximum = True
         self._meter_size = opts["meter_size"]
         self._meter_thickness = opts["meter_thickness"]
@@ -658,13 +660,13 @@ class Meter(ConfigureDelegationMixin, Frame):
     def _cfg_arc_range(self, value):
         if value is None:
             return self._arc_range
-        self._arc_range = value
+        self._arc_range = self._user_arc_range = value
 
     @configure_delegate("arc_offset")
     def _cfg_arc_offset(self, value):
         if value is None:
             return self._arc_offset
-        self._arc_offset = value
+        self._arc_offset = self._user_arc_offset = value
 
     @configure_delegate("amount_min")
     def _cfg_amount_min(self, value):
@@ -711,7 +713,9 @@ class Meter(ConfigureDelegationMixin, Frame):
     def _cfg_meter_type(self, value):
         if value is None:
             return self._meter_type
-        self._meter_type = value
+        self._set_arc_offset_range(
+            value, self._user_arc_offset, self._user_arc_range
+        )
 
     @configure_delegate("meter_thickness")
     def _cfg_meter_thickness(self, value):

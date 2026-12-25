@@ -7,6 +7,7 @@ Changes since **2.2.9**. Unreleased.
 | **DateEntry in the readonly and disabled state** | Fix  |
 | **Meter values outside the range**               | Fix  |
 | **Tableview `get_column` by visible index**      | Fix  |
+| **Meter `meter_type` after construction**        | Fix  |
 
 No API breaks.
 
@@ -39,3 +40,12 @@ position in the view, or `None` if there is none.
 
 **Affected**: `Tableview.get_column` called with `visible=True`.
 (#1375, by @M-Colley)
+
+## Meter `meter_type` after construction *(Fix)*
+
+`configure(meter_type="semi")` changed the option, and the meter stayed a full
+circle. The arc now follows the new type. An `arc_offset` or `arc_range` that
+you set is kept.
+
+**Affected**: `Meter` widgets that change `meter_type` with `configure`.
+(#1376, by @M-Colley)
