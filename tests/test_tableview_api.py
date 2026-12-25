@@ -446,3 +446,36 @@ def test_get_column_by_visible_index(root):
     tv.get_column(index=0).hide()
     assert tv.get_column(index=0, visible=True).headertext == "b"
     assert tv.get_column(index=2, visible=True) is None
+
+
+def _shown(tv):
+    return [column.headertext for column in tv.tablecolumns_visible]
+
+
+@pytest.mark.parametrize("kind", [str, int])
+def test_methods_accept_the_cid_of_a_column(root, kind):
+    """``TableColumn.cid`` is a string; the methods take it or an integer."""
+    tv = _make_table(root)
+    column = tv.tablecolumns[1]
+    cid = kind(column.cid)
+
+    assert tv.get_column(cid=cid) is column
+    tv.move_column_left(cid=cid)
+    assert _shown(tv) == ["B", "A", "C"]
+    tv.move_column_right(cid=cid)
+    assert _shown(tv) == ["A", "B", "C"]
+    tv.move_column_to_first(cid=cid)
+    assert _shown(tv) == ["B", "A", "C"]
+    tv.move_column_to_last(cid=cid)
+    assert _shown(tv) == ["A", "C", "B"]
+    tv.hide_selected_column(cid=cid)
+    assert _shown(tv) == ["A", "C"]
+    tv.show_selected_column(cid=cid)
+    assert _shown(tv) == ["A", "B", "C"]
+    tv.filter_column_to_value(cid=cid, value="b2")
+    assert [row.values[1] for row in tv.tablerows_visible] == ["b2"]
+
+
+@pytest.mark.parametrize("cid", [99, "99", "no such column"])
+def test_get_column_returns_none_for_an_unknown_cid(root, cid):
+    assert _make_table(root).get_column(cid=cid) is None
