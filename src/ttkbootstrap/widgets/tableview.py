@@ -1276,23 +1276,10 @@ class Tableview(ttk.Frame):
                 return None
         else:
             # visible column index
-            cols = self.view.cget("columns")
-            if len(cols) > 0:
-                cols = [int(x) for x in cols]
-            else:
-                cols = []
-
-            dcols = self.view.cget("displaycolumns")
-            if "#all" in dcols:
-                dcols = cols
-            else:
-                try:
-                    x = int(dcols[index])
-                    for c in self._tablecols:
-                        if c.cid == x:
-                            return c
-                except ValueError:
-                    return None
+            try:
+                return self.tablecolumns_visible[index]
+            except IndexError:
+                return None
 
     def get_rows(self, visible=False, filtered=False, selected=False) -> list[TableRow]:
         """Return a list of TableRow objects.

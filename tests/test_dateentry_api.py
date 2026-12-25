@@ -9,6 +9,7 @@ validation, the ``width`` double-apply fix, the ``value`` property, and
 import inspect
 import warnings
 from datetime import date, datetime
+from tkinter import TclError
 
 import pytest
 
@@ -410,3 +411,22 @@ def test_configure_start_date_does_not_change_displayed_value(root):
     assert de.entry.get() == "2024-01-01"
     assert de.get_date() == datetime(2024, 1, 1)
     assert de.cget("start_date") == datetime(2030, 5, 6)
+
+
+@pytest.mark.parametrize("state", ["readonly", "disabled"])
+def test_set_date_updates_non_editable_entry(root, state):
+    de = DateEntry(root, date_format="%Y-%m-%d", start_date=datetime(2000, 1, 1))
+    de.configure(state=state)
+    de.set_date(datetime(2023, 12, 25))
+    assert de.entry.get() == "2023-12-25"
+    assert de.get_date() == datetime(2023, 12, 25)
+    assert de.entry.instate([state])
+
+
+def test_failing_write_keeps_the_entry_state(root):
+    de = DateEntry(root)
+    de.configure(state="readonly")
+    de.entry.configure(validate="all", validatecommand="no_such_command")
+    with pytest.raises(TclError):
+        de.set_date(datetime(2023, 12, 25))
+    assert de.entry.instate(["readonly"])

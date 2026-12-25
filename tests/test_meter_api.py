@@ -58,6 +58,23 @@ def test_configure_query_returns_five_tuple(root):
     assert spec[4] == 200  # logical value
 
 
+def test_configure_meter_type_changes_the_arc(root):
+    m = _make(root)
+    m.configure(meter_type="semi")
+    assert (m.cget("arc_offset"), m.cget("arc_range")) == (135, 270)
+    m.configure(meter_type="full")
+    assert (m.cget("arc_offset"), m.cget("arc_range")) == (-90, 360)
+
+
+def test_configure_meter_type_keeps_explicit_arc(root):
+    m = _make(root, arc_range=180)
+    m.configure(meter_type="semi")
+    assert (m.cget("arc_offset"), m.cget("arc_range")) == (135, 180)
+    m.configure(arc_offset=0)
+    m.configure(meter_type="full")
+    assert (m.cget("arc_offset"), m.cget("arc_range")) == (0, 180)
+
+
 # --------------------------------------------------------------------------
 # value property + float backing
 # --------------------------------------------------------------------------
@@ -74,6 +91,14 @@ def test_double_var_keeps_fractional_value(root):
     m = _make(root, amount_used=2.5, amount_format="{:.1f}")
     assert m.value == 2.5
     assert m.amount_used_display_var.get() == "2.5"
+
+
+def test_arc_stays_within_the_range(root):
+    m = _make(root, amount_min=10, amount_total=100, amount_used=0)
+    assert m._meter_value() == m.cget("arc_offset")
+    m.configure(amount_used=150)
+    assert m._meter_value() == m.cget("arc_offset") + m.cget("arc_range")
+    assert m.amount_used_display_var.get() == "150"  # the label keeps the value
 
 
 # --------------------------------------------------------------------------

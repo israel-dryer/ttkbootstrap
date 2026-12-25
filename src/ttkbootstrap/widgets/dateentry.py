@@ -430,14 +430,13 @@ class DateEntry(ConfigureDelegationMixin, Frame):
             return None
 
     def _write_entry(self, text: str) -> None:
-        """Replace the entry text, transparently toggling the disabled state."""
-        was_disabled = not self.__enabled
-        if was_disabled:
-            self.enable()
-        self.entry.delete(first=0, last=END)
-        self.entry.insert(END, text)
-        if was_disabled:
-            self.disable()
+        """Replace the entry text, also while the entry is disabled or readonly."""
+        previous = self.entry.state(['!disabled', '!readonly'])
+        try:
+            self.entry.delete(first=0, last=END)
+            self.entry.insert(END, text)
+        finally:
+            self.entry.state(previous)
 
     @staticmethod
     def _validate_dateformat(dateformat: str) -> str:
