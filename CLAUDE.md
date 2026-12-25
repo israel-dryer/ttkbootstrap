@@ -26,7 +26,8 @@ restructuring layout.
 ## Status
 
 - **Latest release: 2.2.10** (DateEntry, Meter, Floodgauge and Tableview fixes,
-  #1373-#1379). `master` reads 2.2.10 and carries no unreleased work.
+  #1373-#1379). `master` reads 2.2.10 and carries unreleased Tableview sort fixes
+  (#1380, #1382).
 - **Open issue #1357:** the macOS CI job is pinned to Python 3.13.16 because the
   3.13.17 build drops events to hidden windows (upstream python/cpython#161428).
   Upstream closed that by reverting the change in Tk, so it is fixed only once a
@@ -36,9 +37,9 @@ restructuring layout.
 - **Open milestones:** `2.2.x` (#7, the rolling bucket for patch releases) and
   `3.0` (#2, holding #1276). When `master` moves to a new minor, move whatever is
   still open in `2.2.x` to the next milestone.
-- **Next change log:** create `development/2_2_11_changes.md` (or `2_3_changes.md`)
-  with the first user-visible change, relative to 2.2.10. Log each change as it
-  lands, and keep entries short — what changed and who it affects, not an essay.
+- **Current change log:** `development/2_2_11_changes.md`, relative to 2.2.10. Log
+  each change as it lands, and keep entries short — what changed and who it
+  affects, not an essay.
 - **conda-forge:** packaged at `conda-forge/ttkbootstrap-feedstock` (recipe
   `recipe/recipe.yaml`). The bot's version-bump PR doesn't touch the run
   requirements — when `dependencies` in `pyproject.toml` changes, mirror it there.
