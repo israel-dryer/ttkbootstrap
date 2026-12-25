@@ -193,3 +193,31 @@ def test_legacy_bare_option_attrs_are_deprecated_not_removed(root):
     cats = [w for w in caught if issubclass(w.category, DeprecationWarning)]
     assert len(cats) >= 2                         # one for the read, one for the write
     assert fg.cget("maximum") == 50              # the write actually took effect
+
+
+@pytest.mark.parametrize("mode", ["determinate", "indeterminate"])
+def test_start_twice_keeps_one_animation_loop(root, mode):
+    def pending():
+        return set(root.tk.splitlist(root.tk.call("after", "info")))
+
+    fg = Floodgauge(root, mode=mode)
+    before = pending()
+    fg.start()
+    fg.start()
+    assert len(pending() - before) == 1
+    fg.stop()
+    assert not pending() - before
+
+
+def test_restart_keeps_the_pulse_direction(root, monkeypatch):
+    fg = Floodgauge(root, mode="indeterminate")
+    monkeypatch.setattr(fg, "winfo_width", lambda: 300)
+    fg.start()
+    fg._pulse_pos, fg._pulse_direction = 100, -1
+    fg.start()
+    assert fg._pulse_pos < 100  # still moving back
+    fg.stop()
+    fg._pulse_pos = 100
+    fg.start()
+    assert fg._pulse_pos > 100  # a fresh start moves forward
+    fg.stop()

@@ -8,6 +8,7 @@ Changes since **2.2.9**. Unreleased.
 | **Meter values outside the range**               | Fix  |
 | **Tableview `get_column` by visible index**      | Fix  |
 | **Meter `meter_type` after construction**        | Fix  |
+| **Floodgauge `start` while it runs**             | Fix  |
 
 No API breaks.
 
@@ -49,3 +50,12 @@ you set is kept.
 
 **Affected**: `Meter` widgets that change `meter_type` with `configure`.
 (#1376, by @M-Colley)
+
+## Floodgauge `start` while it runs *(Fix)*
+
+Each further call of `start` added an animation loop, so the gauge advanced
+faster with every call. A call now restarts the animation with the new
+interval.
+
+**Affected**: `Floodgauge` widgets that call `start` again before `stop`.
+(#1377, by @M-Colley)
