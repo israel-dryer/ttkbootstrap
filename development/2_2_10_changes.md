@@ -58,4 +58,4 @@ faster with every call. A call now restarts the animation with the new
 interval, also when it comes from a trace on the gauge's variable.
 
 **Affected**: `Floodgauge` widgets that call `start` again before `stop`.
-(#1377, by @M-Colley)
+(#1377, by @M-Colley; #1378)
