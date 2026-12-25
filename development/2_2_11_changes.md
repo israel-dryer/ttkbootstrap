@@ -21,4 +21,4 @@ number only. Blank cells now sort first, then numbers by value, then text. (by
 ## Tableview sort with NaN cells *(Fix)*
 
 Sorting a column that held NaN, such as a pandas column with missing numbers,
-gave a wrong order. NaN now sorts with the blank cells. (#1381)
+gave a wrong order. NaN now sorts with the blank cells. (#1381, by @israel-dryer)
