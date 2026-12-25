@@ -6,6 +6,7 @@ Changes since **2.2.9**. Unreleased.
 |--------------------------------------------------|------|
 | **DateEntry in the readonly and disabled state** | Fix  |
 | **Meter values outside the range**               | Fix  |
+| **Tableview `get_column` by visible index**      | Fix  |
 
 No API breaks.
 
@@ -29,3 +30,12 @@ ends of the range. The label still shows the real value.
 
 **Affected**: `Meter` with `amount_used` below `amount_min` or above
 `amount_total`. (#1374, by @M-Colley)
+
+## Tableview `get_column` by visible index *(Fix)*
+
+`get_column(index=i, visible=True)` returned `None` for every column and raised
+`IndexError` for an index out of range. It now returns the column at that
+position in the view, or `None` if there is none.
+
+**Affected**: `Tableview.get_column` called with `visible=True`.
+(#1375, by @M-Colley)
