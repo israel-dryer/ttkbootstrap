@@ -479,3 +479,28 @@ def test_methods_accept_the_cid_of_a_column(root, kind):
 @pytest.mark.parametrize("cid", [99, "99", "no such column"])
 def test_get_column_returns_none_for_an_unknown_cid(root, cid):
     assert _make_table(root).get_column(cid=cid) is None
+
+
+@pytest.mark.parametrize(
+    "cells, ascending",
+    [
+        ([2.5, "", 1.5], ["", 1.5, 2.5]),
+        ([2, None, 1], [None, 1, 2]),
+        ([10, "n/a", "9"], ["9", 10, "n/a"]),
+        ([1.7, "1", 1.2], ["1", 1.2, 1.7]),
+    ],
+)
+def test_sort_column_with_mixed_or_missing_values(root, cells, ascending):
+    tv = Tableview(root, coldata=["v"], rowdata=[[c] for c in cells])
+    tv.sort_column_data(cid=0, sort=0)
+    assert [row.values[0] for row in tv.tablerows] == ascending
+    tv.sort_column_data(cid=0, sort=1)
+    assert [row.values[0] for row in tv.tablerows] == ascending[::-1]
+
+
+def test_sort_inserted_column_with_a_full_row_first(root):
+    tv = Tableview(root, coldata=["name"], rowdata=[["b"], ["a"]])
+    tv.insert_column("end", "score")
+    tv.insert_row(0, ["c", 3.5])
+    tv.sort_column_data(cid=1, sort=0)
+    assert [row.values[1] for row in tv.tablerows] == ["", "", 3.5]
