@@ -360,8 +360,12 @@ class Floodgauge(ConfigureDelegationMixin, Canvas):
         if self._mode == "indeterminate":
             self._animate_indeterminate(interval)
         else:
+            after_id = self._after_id
             self.step(self._step_size)
-            self._after_id = self.after(interval, lambda: self._run_animation(interval))
+            # A trace on the variable may have stopped or restarted the
+            # animation during the step; its decision wins.
+            if self._running and self._after_id == after_id:
+                self._after_id = self.after(interval, lambda: self._run_animation(interval))
 
     def _animate_indeterminate(self, interval: int) -> None:
         if not self._running:
