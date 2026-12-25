@@ -543,3 +543,25 @@ def test_locate_keeps_the_whole_footprint_on_screen(root):
     x, _ = _locate_and_capture(dlg)
     assert x + dlg._footprint()[0] <= right_edge
     dlg.close()
+
+
+# --- QueryDialog cancel after a rejected value ------------------------------
+
+@pytest.mark.parametrize(
+    "kwargs, text",
+    [
+        ({"datatype": int}, "abc"),
+        ({"datatype": int, "maxvalue": 10}, "100"),
+        ({"datatype": float, "minvalue": 0}, "-1"),
+        ({"items": ["red", "green"]}, "blue"),
+    ],
+)
+def test_query_dialog_cancel_after_rejected_value_returns_none(
+    root, monkeypatch, kwargs, text
+):
+    monkeypatch.setattr(Messagebox, "ok", lambda *a, **k: None)
+    dialog = QueryDialog("x", parent=root, initialvalue=text, **kwargs)
+    dialog.build()
+    dialog.on_submit()  # rejected, the dialog stays open
+    dialog.on_cancel()
+    assert dialog.result is None
