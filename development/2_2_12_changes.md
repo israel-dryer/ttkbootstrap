@@ -1,6 +1,6 @@
 # ttkbootstrap 2.2.12 — notable changes
 
-Changes since **2.2.11**.
+Changes since **2.2.11**. Released 2026-12-26.
 
 | Area                                             | Kind |
 |--------------------------------------------------|------|
