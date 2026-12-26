@@ -225,3 +225,21 @@ def test_separate_corners_are_independent(root):
     assert _TOAST_STACK.offset_for(t2) == 0
     t1.hide()
     t2.hide()
+
+
+@pytest.mark.parametrize("hide_first", [False, True])
+def test_show_again_replaces_the_popup(root, hide_first):
+    """A second show_toast() left the first popup open, and during the fade-out
+    the old fade loop destroyed the new popup."""
+    t = ToastNotification("T", "M", position=(5, 50, "se"))
+    t.show_toast()
+    first = t.toplevel
+    if hide_first:
+        t.hide()
+    t.show_toast()
+
+    assert not first.winfo_exists()
+    assert t._fade_id is None
+    assert t.toplevel.winfo_exists()
+    assert _TOAST_STACK._corners["se"] == [t]
+    t.hide()

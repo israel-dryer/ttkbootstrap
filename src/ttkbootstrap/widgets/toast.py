@@ -202,6 +202,13 @@ class ToastNotification:
 
         from ttkbootstrap import Frame, Label, Toplevel, apply_icon, utils
 
+        # showing again replaces the popup that is still open or fading out
+        if self.toplevel is not None:
+            if self._duration_id is not None:
+                self._cancel(self._duration_id)
+                self._duration_id = None
+            _TOAST_STACK.remove(self)
+            self._finalize()
         self._hidden = False
 
         # On aqua a borderless popup should be a 'tooltip' window type (parity
