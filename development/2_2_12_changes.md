@@ -13,4 +13,5 @@ No API breaks.
 ## `Querybox` cancel after a rejected value *(Fix)*
 
 `get_integer`, `get_float` and `get_item` returned the rejected input when the
-dialog was closed after a failed validation. They now return `None`.
+dialog was closed after a failed validation. They now return `None`. (#1383, by
+@M-Colley)
