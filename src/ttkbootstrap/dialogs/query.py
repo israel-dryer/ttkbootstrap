@@ -137,6 +137,7 @@ class QueryDialog(Dialog):
         self._result = self._initial_focus.get()
         valid_result = self.validate()
         if not valid_result:
+            self._result = None  # a later cancel returns no value
             return  # keep toplevel open for valid response
         self._toplevel.destroy()
         self.apply()
